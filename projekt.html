@@ -293,13 +293,22 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   </main>
 
   <footer class="site-footer">
-    <a href="projekt.html">O projekcie</a> · <a href="projekt.html#regulamin">Regulamin</a> · <a href="projekt.html#prywatnosc">Polityka prywatności</a> · <a href="projekt.html#kontakt">Kontakt</a> · <a href="https://ivoca.org/#k-sudoku">Zobacz inne</a>
+    <a href="projekt.html">O projekcie</a> · <a href="projekt.html#regulamin">Regulamin</a> · <a href="projekt.html#prywatnosc">Polityka prywatności</a> · <a href="projekt.html#kontakt">Kontakt</a> · <a href="projekt.html?temat=blad#kontakt">Zgłoś błąd</a> · <a href="projekt.html?temat=pomysl#kontakt">Prześlij pomysł</a> · <a href="https://ivoca.org/#k-sudoku">Zobacz inne</a>
   </footer>
 
   <script type="module">
     // Formularz kontaktowy: treść szyfrowana w przeglądarce (OpenPGP, ivoca.org/szyfr/poczta.js) i wysyłana zaszyfrowaną pocztą
     import { wyslij } from 'https://ivoca.org/szyfr/poczta.js?v=3';
     const form = document.getElementById('contact-form');
+    // ?temat=blad | pomysl (linki w stopce): prefiks tematu wiadomości i krótka podpowiedź nad formularzem
+    const RODZAJ = { blad: ['Zgłoszenie błędu', 'Zgłaszasz błąd: napisz, co robiłeś(-aś), co się stało i na jakim urządzeniu oraz w jakiej przeglądarce.'],
+                     pomysl: ['Pomysł', 'Przesyłasz pomysł: napisz, co chciał(a)byś dodać albo zmienić.'] }[new URLSearchParams(location.search).get('temat')];
+    const PREFIKS = RODZAJ ? RODZAJ[0] : 'Kontakt';
+    if (RODZAJ) {
+      const podp = document.createElement('p');
+      podp.className = 'muted'; podp.textContent = RODZAJ[1];
+      form.parentNode.insertBefore(podp, form);
+    }
     const err = document.getElementById('contact-error');
     const ok = document.getElementById('contact-ok');
     const btn = form.querySelector('button');
@@ -318,7 +327,7 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
       try {
         await wyslij({
           zrodlo: 'sudoku',
-          temat: 'Kontakt z gry Sudoku' + (form.name.value.trim() ? ' — ' + form.name.value.trim() : ''),
+          temat: PREFIKS + ' z gry Sudoku' + (form.name.value.trim() ? ' — ' + form.name.value.trim() : ''),
           tresc: 'Wiadomość z formularza kontaktowego gry Sudoku (' + location.host + ')\n'
             + 'Wysłano: ' + new Date().toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw' }) + '\n'
             + 'Nick: ' + (form.name.value.trim() || '—') + '\n'
