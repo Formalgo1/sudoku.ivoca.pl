@@ -2,8 +2,8 @@
 //
 // Gra woła ivocaStat(zdarzenie, wygrana, dane) jak dotąd; funkcja ivocaStat odkłada zdarzenie do
 // window.ivocaWynikiQ, a ten plik przekazuje je ukrytej ramce https://ivoca.org/pamiec.html.
-// Ramka zapisuje statystyki w „Moich wynikach” na ivoca.org TYLKO wtedy, gdy na tym urządzeniu włączone jest
-// „Zapamiętaj mnie” — inaczej je odrzuca. Nic nie trafia na serwer: wyniki istnieją tylko w przeglądarce.
+// Ramka zapisuje je TYLKO wtedy, gdy na koncie ivoca.org zaznaczono „Statystyki gier” albo „Wyzwania dnia”,
+// i wysyła na konto; inaczej je odrzuca.
 //
 // Ramka wczytuje się dopiero przy pierwszym zdarzeniu (nie przy wejściu na stronę). Gdy nie odpowie
 // (np. gra bez internetu), zdarzenia czekają w localStorage gry („ivoca-wyniki-kolejka”, najwyżej 50,
@@ -12,7 +12,7 @@
   'use strict';
   if (window.ivocaWynikiQ && window.ivocaWynikiQ.gotowy) return;
   // ?v= omija kopię mostu z pamięci przeglądarki (pamiec.html ma max-age=86400) — podbić przy zmianie obsługi wyników w moście
-  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html?v=3';
+  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html?v=8';
   var KOLEJKA = 'ivoca-wyniki-kolejka', MAKS = 50, WIEK = 30 * 24 * 3600 * 1000;
   // dawna kolejka „ivoca-profil-kolejka” (do 01.11.2026) — dołączamy do nowej
   try {

@@ -128,7 +128,7 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   <div class="card" id="list"><p class="empty">Wczytuję…</p></div>
   <p class="note" id="me"></p>
   <p class="zagraj"><a class="btn primary" href="./?wyzwanie">Zagraj w wyzwanie</a></p>
-  <p class="note">Na liście są tylko losowe identyfikatory (przy „Zapamiętaj mnie” inne każdego dnia) — bez imion, adresów e-mail i innych danych. Wynik trafia tu wyłącznie wtedy, gdy gracz sam go zapisze.</p>
+  <p class="note">Na liście są tylko losowe identyfikatory (przy „Wyzwaniach dnia” zaznaczonych na koncie ivoca.org inne każdego dnia) — bez imion, adresów e-mail i innych danych. Wynik trafia tu wyłącznie wtedy, gdy gracz sam go zapisze.</p>
 
   <p class="note">Inne wyzwania dnia: <a href="https://szyfrant.ivoca.org/ranking">Szyfrant</a> · <a href="https://puzzle.ivoca.org/ranking">Puzzle</a> · <a href="https://jazda.ivoca.org/ranking">Jazda</a> · <a href="https://pieciak.ivoca.org/ranking">Pięciak</a></p>
   </main>
@@ -153,7 +153,7 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
   function opisz(pm, g) {
     $('me').textContent = pm
-      ? 'Ta przeglądarka pamięta Cię w wyzwaniach dnia (ivoca.org → „Zapamiętaj mnie”). Twój identyfikator z tego dnia: #' + pm.gracz + ' — inny w każdej grze i każdego dnia. Twój wynik jest podświetlony.'
+      ? 'Rozpoznajemy Cię dzięki kontu ivoca.org. Twój identyfikator z tego dnia: #' + pm.gracz + ' — inny w każdej grze i każdego dnia. Twój wynik jest podświetlony.'
       : g && g.gracz ? 'Twój identyfikator w tej karcie przeglądarki: #' + g.gracz + ' (Twój wynik jest podświetlony). Zapamiętaj identyfikator, jeśli chcesz sprawdzić wyniki wyzwania po zamknięciu karty przeglądarki.' : '';
   }
   function dzisPL() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }

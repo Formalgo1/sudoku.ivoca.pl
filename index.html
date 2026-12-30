@@ -528,7 +528,7 @@ function ivocaStat(event, won, dane) {
             if (zapis) { applyDaily(zapis); return; }
             dailyBusy = true;
             document.getElementById('btn-daily').disabled = true;
-            if (window.ivocaPamiec) ivocaPamiec.przedluz();   // „Zapamiętaj mnie”: każda gra przedłuża o 30 dni
+            if (window.ivocaPamiec) ivocaPamiec.przedluz();   // wczytuje most ivoca.org (rozpoznanie w rankingu)
             api('start').then(d => {
                 ivocaStat('start', undefined, { war: 'Wyzwanie dnia' });
                 applyDaily({ sesja: d.sesja, dzien: d.dzien, plansza: d.plansza.plansza, localStart: Date.now() + (d.odliczanie || 0) });
@@ -641,7 +641,7 @@ function ivocaStat(event, won, dane) {
                 yes.addEventListener('click', () => {
                     yes.disabled = no.disabled = true;
                     (window.ivocaPamiec ? ivocaPamiec.gracz(d.dzien, true) : Promise.resolve(null)).then(function (pm) {
-                      var ja = pm || sess.get('wyzwanie-gracz') || {};   // „Zapamiętaj mnie” (ivoca.org) albo ta karta
+                      var ja = pm || sess.get('wyzwanie-gracz') || {};   // gracz z konta ivoca.org albo ta karta
                       return api('zapisz', { sesja: d.sesja, gracz: ja.gracz, token: ja.token });
                     }).then(r => {
                         sess.set('wyzwanie-gracz', { gracz: r.gracz, token: r.token });

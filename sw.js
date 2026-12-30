@@ -1,7 +1,7 @@
 // Service worker gry Sudoku: zwykła gra działa bez internetu.
 // Strategia: pliki z pamięci podręcznej od razu, w tle pobierana nowa wersja (stale-while-revalidate).
 // Przy każdej zmianie plików gry podbij VERSION, żeby stara pamięć została usunięta.
-const VERSION = 'sudoku-v8';
+const VERSION = 'sudoku-v9';
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -46,7 +46,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  // Tylko własne pliki; statystyki, most „Zapamiętaj mnie” i formularz idą zwykłą drogą
+  // Tylko własne pliki; statystyki, most ivoca.org i formularz idą zwykłą drogą
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Wyzwanie dnia i ranking zawsze prosto z serwera, nigdy z pamięci podręcznej
   if (url.pathname.startsWith('/api/')) return;

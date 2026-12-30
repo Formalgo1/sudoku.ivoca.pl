@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   // Most musi być w tej samej witrynie co gra (ivoca.org): przeglądarki dzielą pamięć ramek z innych witryn
-  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html';
+  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html?v=8';
   var ramka = null, gotowa = null, gotowaOk = null, sluchacz = false, nr = 0, czekaja = {};
 
   function zaladuj() {
