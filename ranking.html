@@ -196,6 +196,8 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
         history.replaceState(null, '', dzien === dzis ? 'ranking' : 'ranking?dzien=' + dzien);
         list.innerHTML = '';
         opisz(konto, d);
+        // wynik z konta jest na liście: wyzwanie wykonane, także gdy gra nie przekazała tego na konto
+        if (konto && window.ivocaPamiec && ivocaPamiec.wykonane && d.wiersze.some(function (w) { return w.gracz === konto.gracz; })) ivocaPamiec.wykonane(d.dzien);
         if (!d.wiersze.length) {
           list.appendChild(el('p', 'empty', dzien === dzis ? 'Nikt jeszcze nie zapisał dzisiejszego wyniku. Bądź pierwszy!' : 'Brak zapisanych wyników z tego dnia.'));
           return;

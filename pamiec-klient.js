@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   // Most musi być w tej samej witrynie co gra (ivoca.org): przeglądarki dzielą pamięć ramek z innych witryn
-  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html?v=8';
+  var MOST = window.IVOCA_PAMIEC_URL || 'https://ivoca.org/pamiec.html?v=9';
   var ramka = null, gotowa = null, gotowaOk = null, sluchacz = false, nr = 0, czekaja = {};
 
   function zaladuj() {
@@ -41,14 +41,15 @@
 
   // dni: tablica 'RRRR-MM-DD'; przedluz: true przedłuża zapamiętanie o 30 dni (każda gra)
   // → { aktywna, wygasa, gracze: { dzien: { gracz, token } } } albo null
-  function pytaj(dni, przedluz) {
+  // wykonane: dzień, z którego wynik tego gracza jest w rankingu (czerwona kropka na stronie głównej ivoca.org)
+  function pytaj(dni, przedluz, wykonane) {
     return zaladuj().then(function (ok) {
       if (!ok || !ramka) return null;
       return new Promise(function (wynik) {
         var n = ++nr;
         var t = setTimeout(function () { delete czekaja[n]; wynik(null); }, 5000);
         czekaja[n] = function (d) { clearTimeout(t); wynik(d); };
-        ramka.contentWindow.postMessage({ typ: 'ivoca-pamiec', nr: n, dni: dni || [], przedluz: !!przedluz }, new URL(MOST).origin);
+        ramka.contentWindow.postMessage({ typ: 'ivoca-pamiec', nr: n, dni: dni || [], przedluz: !!przedluz, wykonane: wykonane }, new URL(MOST).origin);
       });
     }).catch(function () { return null; });
   }
@@ -61,6 +62,7 @@
         return d && d.aktywna && d.gracze && d.gracze[dzien] ? d.gracze[dzien] : null;
       });
     },
-    przedluz: function () { return pytaj([], true); }
+    przedluz: function () { return pytaj([], true); },
+    wykonane: function (dzien) { return pytaj([], false, dzien); }
   };
 })();
