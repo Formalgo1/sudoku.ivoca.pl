@@ -96,6 +96,7 @@ export async function obsluzWyzwanie(request, env, gra) {
     if (sciezka === 'start') return await start(env, gra);
     if (sciezka === 'ruch') return await ruch(env, gra, body);
     if (sciezka === 'zapisz') return await zapisz(env, gra, body);
+    if (sciezka === 'przypisz') return await przypisz(env, gra, body);
     return blad(404, 'Nie ma takiego zapytania');
   } catch (e) {
     if (e instanceof SyntaxError || e.message === 'za duże') return blad(400, 'Niepoprawne dane');
@@ -189,6 +190,22 @@ async function zapisz(env, gra, body) {
 
   const lista = await listaDnia(env, gra, s.dzien, gracz);
   return json({ gracz, token, dzien: s.dzien, miejsce: lista.ty ? lista.ty.miejsce : null, liczba: lista.liczba });
+}
+
+// Wynik zapisany pod losowym identyfikatorem karty (np. gra ze starej wersji w pamięci przeglądarki) przechodzi na identyfikator
+// z konta ivoca.org. Karta musi znać token starego identyfikatora, a nowy nie może należeć do kogoś innego ani mieć już wyniku.
+async function przypisz(env, gra, body) {
+  const { dzien, gracz, token, nowy, nowyToken } = body;
+  if (!poprawnyDzien(dzien) || !poprawnyGracz(gracz) || !poprawnyToken(token) || !poprawnyGracz(nowy) || !poprawnyToken(nowyToken) || gracz === nowy) return blad(400, 'Niepoprawne dane');
+  const stary = await env.DB.prepare('SELECT token_hash FROM gracze WHERE id = ?').bind(gracz).first();
+  if (!stary || stary.token_hash !== await skrot(token)) return blad(403, 'To nie jest wynik z tej karty.');
+  const hash = await skrot(nowyToken);
+  await env.DB.prepare('INSERT OR IGNORE INTO gracze (id, token_hash, utworzono) VALUES (?, ?, ?)').bind(nowy, hash, Date.now()).run();
+  const n = await env.DB.prepare('SELECT token_hash FROM gracze WHERE id = ?').bind(nowy).first();
+  if (!n || n.token_hash !== hash) return blad(409, 'Ten identyfikator jest już zajęty.');
+  const r = await env.DB.prepare('UPDATE OR IGNORE wyniki SET gracz = ? WHERE gra = ? AND dzien = ? AND gracz = ?').bind(nowy, gra.nazwa, dzien, gracz).run();
+  if (!r.meta.changes) return blad(409, 'Nie ma wyniku do przepisania albo konto ma już wynik z tego dnia.');
+  return json({ gracz: nowy, dzien });
 }
 
 async function listaDnia(env, gra, dzien, gracz) {

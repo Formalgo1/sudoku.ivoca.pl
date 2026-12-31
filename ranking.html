@@ -180,6 +180,15 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
       })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (d) {
+        // wynik z tej karty ma losowy identyfikator, a konto nie ma jeszcze wyniku z tego dnia: przepisujemy go na identyfikator z konta
+        function wiersz(id) { return d.wiersze.filter(function (w) { return w.gracz === id; })[0]; }
+        var moj = konto && ja && ja.gracz && ja.token && ja.gracz !== konto.gracz && !wiersz(konto.gracz) ? wiersz(ja.gracz) : null;
+        if (!moj) return d;
+        return fetch('/api/wyzwanie/przypisz', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dzien: d.dzien, gracz: ja.gracz, token: ja.token, nowy: konto.gracz, nowyToken: konto.token }) })
+          .then(function (r) { if (r.ok) { moj.gracz = konto.gracz; moj.ty = true; } return d; }, function () { return d; });
+      })
+      .then(function (d) {
         dzien = d.dzien; dzis = d.dzis;
         $('day').textContent = (dzien === dzis ? 'Dziś, ' : '') + fmtDzien(dzien);
         $('prev').disabled = dzien <= START;
