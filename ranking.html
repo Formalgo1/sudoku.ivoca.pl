@@ -151,24 +151,30 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   var m = /[?&]dzien=(\d{4}-\d{2}-\d{2})/.exec(location.search);
   var dzien = m ? m[1] : null, dzis = null;
 
-  function opisz(pm, g) {
+  // d: odpowiedź serwera. Wynik mógł zostać zapisany pod identyfikatorem z konta albo pod losowym z tej karty przeglądarki.
+  function opisz(pm, d) {
+    if (ja && ja.gracz) d.wiersze.forEach(function (w) { if (w.gracz === ja.gracz) w.ty = true; });
+    var moje = d.wiersze.filter(function (w) { return w.ty; }).map(function (w) { return w.gracz; });
     $('me').textContent = pm
-      ? 'Rozpoznajemy Cię dzięki kontu ivoca.org. Twój identyfikator z tego dnia: #' + pm.gracz + ' — inny w każdej grze i każdego dnia. Twój wynik jest podświetlony.'
-      : g && g.gracz ? 'Twój identyfikator w tej karcie przeglądarki: #' + g.gracz + ' (Twój wynik jest podświetlony). Zapamiętaj identyfikator, jeśli chcesz sprawdzić wyniki wyzwania po zamknięciu karty przeglądarki.' : '';
+      ? moje.length && moje.indexOf(pm.gracz) < 0
+        ? 'Twój wynik z tego dnia ma identyfikator z tej karty przeglądarki: #' + moje[0] + ' (jest podświetlony). Nie jest połączony z kontem ivoca.org, więc po zamknięciu karty nie będzie podświetlany.'
+        : 'Rozpoznajemy Cię dzięki kontu ivoca.org. Twój identyfikator z tego dnia: #' + pm.gracz + ' — inny w każdej grze i każdego dnia. ' + (moje.length ? 'Twój wynik jest podświetlony.' : 'Na liście z tego dnia nie ma wyniku z tym identyfikatorem.')
+      : moje.length ? 'Twój identyfikator w tej karcie przeglądarki: #' + moje[0] + ' (Twój wynik jest podświetlony). Zapamiętaj identyfikator, jeśli chcesz sprawdzić wyniki wyzwania po zamknięciu karty przeglądarki.' : '';
   }
   function dzisPL() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 
   function wczytaj() {
     var list = $('list');
     list.innerHTML = '<p class="empty">Wczytuję…</p>';
-    var dz = dzien || dzisPL();
+    var dz = dzien || dzisPL(), konto = null;
+    $('me').textContent = '';
     // tożsamość z ivoca.org czekamy najwyżej 2,5 s; gdy dotrze później, lista wczyta się jeszcze raz z podświetleniem
     var pmP = window.ivocaPamiec ? ivocaPamiec.gracz(dz) : Promise.resolve(null);
     Promise.race([pmP, new Promise(function (r) { setTimeout(function () { r(undefined); }, 2500); })])
       .then(function (pm) {
         if (pm === undefined) { pm = null; pmP.then(function (p) { if (p && (dzien || dzisPL()) === dz) wczytaj(); }); }
         var g = pm || ja, h = {};
-        opisz(pm, g);
+        konto = pm;
         if (g && g.gracz) h['X-Gracz'] = g.gracz;
         return fetch('/api/wyzwanie/ranking' + (dzien ? '?dzien=' + dzien : ''), { headers: h, cache: 'no-store' });
       })
@@ -180,6 +186,7 @@ a.ivoca-dom:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
         $('next').disabled = dzien >= dzis;
         history.replaceState(null, '', dzien === dzis ? 'ranking' : 'ranking?dzien=' + dzien);
         list.innerHTML = '';
+        opisz(konto, d);
         if (!d.wiersze.length) {
           list.appendChild(el('p', 'empty', dzien === dzis ? 'Nikt jeszcze nie zapisał dzisiejszego wyniku. Bądź pierwszy!' : 'Brak zapisanych wyników z tego dnia.'));
           return;
